@@ -105,7 +105,7 @@ local titleBar = create("Frame", {
 create("TextLabel", {
 	BackgroundTransparency = 1,
 	Font = Enum.Font.GothamBold,
-	Text = "FLY GUI",
+	Text = "SCF-YL",
 	TextColor3 = COLOR.text,
 	TextSize = 13,
 	TextXAlignment = Enum.TextXAlignment.Left,
@@ -403,7 +403,7 @@ end)
 
 pcall(function()
 	StarterGui:SetCore("SendNotification", {
-		Title = "FLY GUI",
+		Title = "SCF-YL",
 		Text = "by Kayl",
 		Duration = 5,
 	})
