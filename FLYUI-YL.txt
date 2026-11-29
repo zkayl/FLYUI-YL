@@ -5,7 +5,7 @@
 | . \  / ___ \   | |  | |___ 
 |_|\_\/_/   \_\  |_|  |_____|
 
- [+] script   : SCF-YL
+ [+] script   : SCF-YL FLY UI
  [+] coded by : Kayl
 ]==]
 
@@ -107,6 +107,14 @@ local titleBar = create("Frame", {
 	BorderSizePixel = 0,
 	Size = UDim2.new(1, 0, 0, 30),
 }, frame)
+round(titleBar, 8)
+
+create("Frame", {
+	BackgroundColor3 = COLOR.title,
+	BorderSizePixel = 0,
+	Position = UDim2.new(0, 0, 1, -8),
+	Size = UDim2.new(1, 0, 0, 8),
+}, titleBar)
 
 create("TextLabel", {
 	BackgroundTransparency = 1,
