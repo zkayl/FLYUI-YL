@@ -5,7 +5,7 @@
 | . \  / ___ \   | |  | |___ 
 |_|\_\/_/   \_\  |_|  |_____|
 
- [+] script   : FLY GUI // SCF-YL
+ [+] script   : SCF-YL
  [+] coded by : Kayl
 ]==]
 
@@ -75,6 +75,12 @@ local function makeButton(parent, text, position, size)
 		end
 	end)
 	return b
+end
+
+local playerGui = player:WaitForChild("PlayerGui")
+for _, name in ipairs({ "FlyGui_SCFYL", "FlyIntro_SCFYL" }) do
+	local old = playerGui:FindFirstChild(name)
+	if old then old:Destroy() end
 end
 
 local gui = create("ScreenGui", {
