@@ -1,0 +1,424 @@
+--// FLY GUI | Monochrome Edition | Credit: SCF-YL
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local StarterGui = game:GetService("StarterGui")
+
+local player = Players.LocalPlayer
+
+----------------------------------------------------------------
+-- THEME (monokrom)
+----------------------------------------------------------------
+local COLOR = {
+	bg      = Color3.fromRGB(18, 18, 18),
+	title   = Color3.fromRGB(26, 26, 26),
+	button  = Color3.fromRGB(40, 40, 40),
+	hover   = Color3.fromRGB(58, 58, 58),
+	stroke  = Color3.fromRGB(70, 70, 70),
+	text    = Color3.fromRGB(235, 235, 235),
+	dim     = Color3.fromRGB(120, 120, 120),
+	onBg    = Color3.fromRGB(240, 240, 240),
+	onText  = Color3.fromRGB(15, 15, 15),
+}
+
+----------------------------------------------------------------
+-- UI HELPERS
+----------------------------------------------------------------
+local function create(class, props, parent)
+	local obj = Instance.new(class)
+	for k, v in pairs(props) do
+		obj[k] = v
+	end
+	obj.Parent = parent
+	return obj
+end
+
+local function round(obj, radius)
+	create("UICorner", { CornerRadius = UDim.new(0, radius) }, obj)
+end
+
+local function outline(obj, color, thickness)
+	create("UIStroke", {
+		Color = color,
+		Thickness = thickness or 1,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+	}, obj)
+end
+
+local function makeButton(parent, text, position, size)
+	local b = create("TextButton", {
+		AutoButtonColor = false,
+		BackgroundColor3 = COLOR.button,
+		BorderSizePixel = 0,
+		Font = Enum.Font.GothamMedium,
+		Text = text,
+		TextColor3 = COLOR.text,
+		TextSize = 13,
+		Position = position,
+		Size = size,
+	}, parent)
+	round(b, 6)
+
+	b.MouseEnter:Connect(function()
+		if not b:GetAttribute("On") then
+			b.BackgroundColor3 = COLOR.hover
+		end
+	end)
+	b.MouseLeave:Connect(function()
+		if not b:GetAttribute("On") then
+			b.BackgroundColor3 = COLOR.button
+		end
+	end)
+	return b
+end
+
+----------------------------------------------------------------
+-- UI BUILD
+----------------------------------------------------------------
+local gui = create("ScreenGui", {
+	Name = "FlyGui_SCFYL",
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	ResetOnSpawn = false,
+}, player:WaitForChild("PlayerGui"))
+
+local frame = create("Frame", {
+	Name = "Main",
+	BackgroundColor3 = COLOR.bg,
+	BorderSizePixel = 0,
+	ClipsDescendants = true,
+	Position = UDim2.new(0.1, 0, 0.38, 0),
+	Size = UDim2.new(0, 210, 0, 174),
+}, gui)
+round(frame, 8)
+outline(frame, COLOR.stroke, 1)
+
+-- Title bar
+local titleBar = create("Frame", {
+	Name = "TitleBar",
+	BackgroundColor3 = COLOR.title,
+	BorderSizePixel = 0,
+	Size = UDim2.new(1, 0, 0, 30),
+}, frame)
+
+create("TextLabel", {
+	BackgroundTransparency = 1,
+	Font = Enum.Font.GothamBold,
+	Text = "FLY GUI",
+	TextColor3 = COLOR.text,
+	TextSize = 13,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	Position = UDim2.new(0, 12, 0, 0),
+	Size = UDim2.new(1, -70, 1, 0),
+}, titleBar)
+
+local function titleButton(text, xOffset)
+	local b = create("TextButton", {
+		AutoButtonColor = false,
+		BackgroundTransparency = 1,
+		Font = Enum.Font.GothamBold,
+		Text = text,
+		TextColor3 = COLOR.dim,
+		TextSize = 16,
+		Position = UDim2.new(1, xOffset, 0, 0),
+		Size = UDim2.new(0, 30, 1, 0),
+	}, titleBar)
+	b.MouseEnter:Connect(function() b.TextColor3 = COLOR.text end)
+	b.MouseLeave:Connect(function() b.TextColor3 = COLOR.dim end)
+	return b
+end
+
+local closeBtn = titleButton("×", -30)
+local miniBtn  = titleButton("–", -58)
+
+create("Frame", { -- garis pemisah
+	BackgroundColor3 = COLOR.stroke,
+	BorderSizePixel = 0,
+	Position = UDim2.new(0, 0, 0, 30),
+	Size = UDim2.new(1, 0, 0, 1),
+}, frame)
+
+-- Body
+local body = create("Frame", {
+	Name = "Body",
+	BackgroundTransparency = 1,
+	Position = UDim2.new(0, 0, 0, 31),
+	Size = UDim2.new(1, 0, 1, -31),
+}, frame)
+
+local flyBtn = makeButton(body, "FLY : OFF", UDim2.new(0, 10, 0, 10), UDim2.new(0, 190, 0, 34))
+flyBtn.Font = Enum.Font.GothamBold
+
+local minusBtn = makeButton(body, "−", UDim2.new(0, 10, 0, 52), UDim2.new(0, 50, 0, 30))
+minusBtn.TextSize = 18
+
+local speedLabel = create("TextLabel", {
+	BackgroundColor3 = COLOR.title,
+	BorderSizePixel = 0,
+	Font = Enum.Font.GothamBold,
+	Text = "1",
+	TextColor3 = COLOR.text,
+	TextSize = 14,
+	Position = UDim2.new(0, 65, 0, 52),
+	Size = UDim2.new(0, 80, 0, 30),
+}, body)
+round(speedLabel, 6)
+outline(speedLabel, COLOR.stroke, 1)
+
+local plusBtn = makeButton(body, "+", UDim2.new(0, 150, 0, 52), UDim2.new(0, 50, 0, 30))
+plusBtn.TextSize = 18
+
+local upBtn   = makeButton(body, "▲  UP",   UDim2.new(0, 10, 0, 90),  UDim2.new(0, 92, 0, 30))
+local downBtn = makeButton(body, "▼  DOWN", UDim2.new(0, 108, 0, 90), UDim2.new(0, 92, 0, 30))
+
+create("TextLabel", { -- credit
+	BackgroundTransparency = 1,
+	Font = Enum.Font.GothamMedium,
+	Text = "SCF-YL",
+	TextColor3 = COLOR.dim,
+	TextSize = 11,
+	Position = UDim2.new(0, 0, 0, 124),
+	Size = UDim2.new(1, 0, 0, 18),
+}, body)
+
+----------------------------------------------------------------
+-- DRAG (mouse & touch)
+----------------------------------------------------------------
+do
+	local dragging, dragStart, startPos
+
+	titleBar.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragStart = input.Position
+			startPos = frame.Position
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+				end
+			end)
+		end
+	end)
+
+	UserInputService.InputChanged:Connect(function(input)
+		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+			or input.UserInputType == Enum.UserInputType.Touch) then
+			local delta = input.Position - dragStart
+			frame.Position = UDim2.new(
+				startPos.X.Scale, startPos.X.Offset + delta.X,
+				startPos.Y.Scale, startPos.Y.Offset + delta.Y
+			)
+		end
+	end)
+end
+
+----------------------------------------------------------------
+-- LOGIC
+----------------------------------------------------------------
+local flying = false
+local speedLevel = 1
+local walkToken = 0
+
+local STATES = {
+	Enum.HumanoidStateType.Climbing,
+	Enum.HumanoidStateType.FallingDown,
+	Enum.HumanoidStateType.Flying,
+	Enum.HumanoidStateType.Freefall,
+	Enum.HumanoidStateType.GettingUp,
+	Enum.HumanoidStateType.Jumping,
+	Enum.HumanoidStateType.Landed,
+	Enum.HumanoidStateType.Physics,
+	Enum.HumanoidStateType.PlatformStanding,
+	Enum.HumanoidStateType.Ragdoll,
+	Enum.HumanoidStateType.Running,
+	Enum.HumanoidStateType.RunningNoPhysics,
+	Enum.HumanoidStateType.Seated,
+	Enum.HumanoidStateType.StrafingNoPhysics,
+	Enum.HumanoidStateType.Swimming,
+}
+
+local function setStates(hum, enabled)
+	for _, state in ipairs(STATES) do
+		hum:SetStateEnabled(state, enabled)
+	end
+end
+
+local function getChar()
+	local chr = player.Character
+	local hum = chr and chr:FindFirstChildOfClass("Humanoid")
+	return chr, hum
+end
+
+local function setFlyUI(on)
+	flyBtn:SetAttribute("On", on)
+	flyBtn.Text = on and "FLY : ON" or "FLY : OFF"
+	flyBtn.BackgroundColor3 = on and COLOR.onBg or COLOR.button
+	flyBtn.TextColor3 = on and COLOR.onText or COLOR.text
+end
+
+-- Gerak horizontal (tpwalk). Token mencegah loop lama menumpuk.
+local function stopWalk()
+	walkToken += 1
+end
+
+local function startWalk()
+	walkToken += 1
+	local token = walkToken
+	local chr, hum = getChar()
+	if not (chr and hum) then return end
+
+	for _ = 1, speedLevel do
+		task.spawn(function()
+			while walkToken == token and RunService.Heartbeat:Wait() and chr.Parent and hum.Parent do
+				if hum.MoveDirection.Magnitude > 0 then
+					chr:TranslateBy(hum.MoveDirection)
+				end
+			end
+		end)
+	end
+end
+
+local function stopFly()
+	flying = false
+	setFlyUI(false)
+	stopWalk()
+
+	local _, hum = getChar()
+	if hum then
+		setStates(hum, true)
+		hum:ChangeState(Enum.HumanoidStateType.RunningNoPhysics)
+	end
+end
+
+local function startFly()
+	local chr, hum = getChar()
+	if not hum then return end
+
+	local root = chr:FindFirstChild("UpperTorso") or chr:FindFirstChild("Torso") -- R15 / R6
+	if not root then return end
+
+	flying = true
+	setFlyUI(true)
+	startWalk()
+
+	local animate = chr:FindFirstChild("Animate")
+	if animate then animate.Disabled = true end
+	for _, track in ipairs(hum:GetPlayingAnimationTracks()) do
+		track:AdjustSpeed(0)
+	end
+
+	setStates(hum, false)
+	hum:ChangeState(Enum.HumanoidStateType.Swimming)
+	hum.PlatformStand = true
+
+	local bg = create("BodyGyro", {
+		P = 9e4,
+		MaxTorque = Vector3.new(9e9, 9e9, 9e9),
+		CFrame = root.CFrame,
+	}, root)
+	local bv = create("BodyVelocity", {
+		Velocity = Vector3.new(0, 0.1, 0),
+		MaxForce = Vector3.new(9e9, 9e9, 9e9),
+	}, root)
+
+	while flying and hum.Parent do
+		RunService.RenderStepped:Wait()
+		bv.Velocity = Vector3.zero
+		bg.CFrame = workspace.CurrentCamera.CFrame
+	end
+
+	bg:Destroy()
+	bv:Destroy()
+	if hum.Parent then hum.PlatformStand = false end
+	if animate then animate.Disabled = false end
+	stopWalk()
+end
+
+-- Tombol fly
+flyBtn.MouseButton1Click:Connect(function()
+	if flying then
+		stopFly()
+	else
+		task.spawn(startFly)
+	end
+end)
+
+-- Kecepatan
+local function updateSpeed()
+	speedLabel.Text = tostring(speedLevel)
+	if flying then startWalk() end
+end
+
+plusBtn.MouseButton1Click:Connect(function()
+	speedLevel += 1
+	updateSpeed()
+end)
+
+minusBtn.MouseButton1Click:Connect(function()
+	if speedLevel > 1 then
+		speedLevel -= 1
+		updateSpeed()
+	end
+end)
+
+-- Naik / turun (tahan tombol)
+local function holdButton(btn, direction)
+	local holding = false
+
+	btn.MouseButton1Down:Connect(function()
+		holding = true
+		while holding do
+			local chr = player.Character
+			local root = chr and chr:FindFirstChild("HumanoidRootPart")
+			if root then
+				root.CFrame = root.CFrame * CFrame.new(0, direction, 0)
+			end
+			task.wait()
+		end
+	end)
+
+	local function release() holding = false end
+	btn.MouseButton1Up:Connect(release)
+	btn.MouseLeave:Connect(release)
+end
+
+holdButton(upBtn, 1)
+holdButton(downBtn, -1)
+
+-- Minimize
+local minimized = false
+miniBtn.MouseButton1Click:Connect(function()
+	minimized = not minimized
+	body.Visible = not minimized
+	frame.Size = minimized and UDim2.new(0, 210, 0, 30) or UDim2.new(0, 210, 0, 174)
+	miniBtn.Text = minimized and "+" or "–"
+end)
+
+-- Close
+closeBtn.MouseButton1Click:Connect(function()
+	if flying then stopFly() end
+	gui:Destroy()
+end)
+
+-- Respawn
+player.CharacterAdded:Connect(function(char)
+	flying = false
+	setFlyUI(false)
+	stopWalk()
+	task.wait(0.7)
+
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	local animate = char:FindFirstChild("Animate")
+	if hum then hum.PlatformStand = false end
+	if animate then animate.Disabled = false end
+end)
+
+-- Notifikasi
+pcall(function()
+	StarterGui:SetCore("SendNotification", {
+		Title = "FLY GUI",
+		Text = "Credit: SCF-YL",
+		Duration = 5,
+	})
+end)
