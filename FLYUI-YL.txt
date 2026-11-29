@@ -1,15 +1,22 @@
---// FLY GUI | Monochrome Edition | Credit: SCF-YL
+--[==[
+ _  __    _    __   __ _     
+| |/ /   / \   \ \ / /| |    
+| ' /   / _ \   \ V / | |    
+| . \  / ___ \   | |  | |___ 
+|_|\_\/_/   \_\  |_|  |_____|
+
+ [+] script   : FLY GUI // SCF-YL
+ [+] coded by : Kayl
+]==]
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local StarterGui = game:GetService("StarterGui")
+local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
 
-----------------------------------------------------------------
--- THEME (monokrom)
-----------------------------------------------------------------
 local COLOR = {
 	bg      = Color3.fromRGB(18, 18, 18),
 	title   = Color3.fromRGB(26, 26, 26),
@@ -22,9 +29,6 @@ local COLOR = {
 	onText  = Color3.fromRGB(15, 15, 15),
 }
 
-----------------------------------------------------------------
--- UI HELPERS
-----------------------------------------------------------------
 local function create(class, props, parent)
 	local obj = Instance.new(class)
 	for k, v in pairs(props) do
@@ -73,9 +77,6 @@ local function makeButton(parent, text, position, size)
 	return b
 end
 
-----------------------------------------------------------------
--- UI BUILD
-----------------------------------------------------------------
 local gui = create("ScreenGui", {
 	Name = "FlyGui_SCFYL",
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
@@ -87,13 +88,13 @@ local frame = create("Frame", {
 	BackgroundColor3 = COLOR.bg,
 	BorderSizePixel = 0,
 	ClipsDescendants = true,
+	Visible = false,
 	Position = UDim2.new(0.1, 0, 0.38, 0),
 	Size = UDim2.new(0, 210, 0, 174),
 }, gui)
 round(frame, 8)
 outline(frame, COLOR.stroke, 1)
 
--- Title bar
 local titleBar = create("Frame", {
 	Name = "TitleBar",
 	BackgroundColor3 = COLOR.title,
@@ -131,14 +132,13 @@ end
 local closeBtn = titleButton("×", -30)
 local miniBtn  = titleButton("–", -58)
 
-create("Frame", { -- garis pemisah
+create("Frame", {
 	BackgroundColor3 = COLOR.stroke,
 	BorderSizePixel = 0,
 	Position = UDim2.new(0, 0, 0, 30),
 	Size = UDim2.new(1, 0, 0, 1),
 }, frame)
 
--- Body
 local body = create("Frame", {
 	Name = "Body",
 	BackgroundTransparency = 1,
@@ -171,7 +171,7 @@ plusBtn.TextSize = 18
 local upBtn   = makeButton(body, "▲  UP",   UDim2.new(0, 10, 0, 90),  UDim2.new(0, 92, 0, 30))
 local downBtn = makeButton(body, "▼  DOWN", UDim2.new(0, 108, 0, 90), UDim2.new(0, 92, 0, 30))
 
-create("TextLabel", { -- credit
+create("TextLabel", {
 	BackgroundTransparency = 1,
 	Font = Enum.Font.GothamMedium,
 	Text = "SCF-YL",
@@ -181,9 +181,6 @@ create("TextLabel", { -- credit
 	Size = UDim2.new(1, 0, 0, 18),
 }, body)
 
-----------------------------------------------------------------
--- DRAG (mouse & touch)
-----------------------------------------------------------------
 do
 	local dragging, dragStart, startPos
 
@@ -213,9 +210,6 @@ do
 	end)
 end
 
-----------------------------------------------------------------
--- LOGIC
-----------------------------------------------------------------
 local flying = false
 local speedLevel = 1
 local walkToken = 0
@@ -257,7 +251,6 @@ local function setFlyUI(on)
 	flyBtn.TextColor3 = on and COLOR.onText or COLOR.text
 end
 
--- Gerak horizontal (tpwalk). Token mencegah loop lama menumpuk.
 local function stopWalk()
 	walkToken += 1
 end
@@ -295,7 +288,7 @@ local function startFly()
 	local chr, hum = getChar()
 	if not hum then return end
 
-	local root = chr:FindFirstChild("UpperTorso") or chr:FindFirstChild("Torso") -- R15 / R6
+	local root = chr:FindFirstChild("UpperTorso") or chr:FindFirstChild("Torso")
 	if not root then return end
 
 	flying = true
@@ -335,7 +328,6 @@ local function startFly()
 	stopWalk()
 end
 
--- Tombol fly
 flyBtn.MouseButton1Click:Connect(function()
 	if flying then
 		stopFly()
@@ -344,7 +336,6 @@ flyBtn.MouseButton1Click:Connect(function()
 	end
 end)
 
--- Kecepatan
 local function updateSpeed()
 	speedLabel.Text = tostring(speedLevel)
 	if flying then startWalk() end
@@ -362,7 +353,6 @@ minusBtn.MouseButton1Click:Connect(function()
 	end
 end)
 
--- Naik / turun (tahan tombol)
 local function holdButton(btn, direction)
 	local holding = false
 
@@ -386,7 +376,6 @@ end
 holdButton(upBtn, 1)
 holdButton(downBtn, -1)
 
--- Minimize
 local minimized = false
 miniBtn.MouseButton1Click:Connect(function()
 	minimized = not minimized
@@ -395,13 +384,11 @@ miniBtn.MouseButton1Click:Connect(function()
 	miniBtn.Text = minimized and "+" or "–"
 end)
 
--- Close
 closeBtn.MouseButton1Click:Connect(function()
 	if flying then stopFly() end
 	gui:Destroy()
 end)
 
--- Respawn
 player.CharacterAdded:Connect(function(char)
 	flying = false
 	setFlyUI(false)
@@ -414,11 +401,54 @@ player.CharacterAdded:Connect(function(char)
 	if animate then animate.Disabled = false end
 end)
 
--- Notifikasi
 pcall(function()
 	StarterGui:SetCore("SendNotification", {
 		Title = "FLY GUI",
-		Text = "Credit: SCF-YL",
+		Text = "by Kayl",
 		Duration = 5,
 	})
+end)
+
+task.spawn(function()
+	local introGui = create("ScreenGui", {
+		Name = "FlyIntro_SCFYL",
+		IgnoreGuiInset = true,
+		ResetOnSpawn = false,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	}, player:WaitForChild("PlayerGui"))
+
+	local intro = create("TextLabel", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.GothamBold,
+		Text = "Fly by Kayl",
+		TextColor3 = COLOR.onBg,
+		TextSize = 36,
+		TextTransparency = 1,
+		TextStrokeColor3 = Color3.new(0, 0, 0),
+		TextStrokeTransparency = 1,
+		Position = UDim2.new(0.5, 0, 0.45, 0),
+		Size = UDim2.new(0, 400, 0, 60),
+	}, introGui)
+
+	local tweenIn = TweenService:Create(
+		intro,
+		TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ TextTransparency = 0, TextStrokeTransparency = 0.5, Position = UDim2.new(0.5, 0, 0.5, 0) }
+	)
+	tweenIn:Play()
+	tweenIn.Completed:Wait()
+
+	task.wait(1.4)
+
+	local tweenOut = TweenService:Create(
+		intro,
+		TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+		{ TextTransparency = 1, TextStrokeTransparency = 1 }
+	)
+	tweenOut:Play()
+	tweenOut.Completed:Wait()
+
+	introGui:Destroy()
+	frame.Visible = true
 end)
